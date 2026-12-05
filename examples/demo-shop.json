@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/config.schema.json",
+  "name": "Demo shop",
+  "description": "A small e-commerce schema (customers -> orders -> order_items -> products). Use it as a pattern for application databases.",
+  "dialect": "postgresql",
+  "fields": [
+    {
+      "select_as": "CUSTOMER_ID",
+      "description": "Customer primary key.",
+      "query_select": "customers.customer_id",
+      "query_group_by": "customers.customer_id",
+      "schema_name": "public",
+      "table_name": "customers",
+      "join_statement": "public.customers",
+      "join_num_order": 0
+    },
+    {
+      "select_as": "CUSTOMER_NAME",
+      "description": "Customer full name.",
+      "query_select": "customers.full_name",
+      "query_group_by": "customers.full_name",
+      "schema_name": "public",
+      "table_name": "customers",
+      "join_statement": "public.customers",
+      "join_num_order": 0
+    },
+    {
+      "select_as": "CUSTOMER_EMAIL",
+      "description": "Customer email address.",
+      "query_select": "customers.email",
+      "query_group_by": "customers.email",
+      "schema_name": "public",
+      "table_name": "customers",
+      "join_statement": "public.customers",
+      "join_num_order": 0
+    },
+    {
+      "select_as": "CUSTOMER_SINCE",
+      "description": "Date the customer signed up.",
+      "query_select": "CAST(customers.created_at AS DATE)",
+      "query_group_by": "CAST(customers.created_at AS DATE)",
+      "schema_name": "public",
+      "table_name": "customers",
+      "join_statement": "public.customers",
+      "join_num_order": 0
+    },
+    {
+      "select_as": "ORDER_ID",
+      "description": "Order primary key.",
+      "query_select": "orders.order_id",
+      "query_group_by": "orders.order_id",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "ORDER_DATE",
+      "description": "Date the order was placed.",
+      "query_select": "CAST(orders.ordered_at AS DATE)",
+      "query_group_by": "CAST(orders.ordered_at AS DATE)",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "ORDER_STATUS",
+      "description": "Order status: pending, paid, shipped, cancelled.",
+      "query_select": "orders.status",
+      "query_group_by": "orders.status",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "ORDER_COUNT",
+      "description": "Number of distinct orders.",
+      "query_select": "COUNT(DISTINCT orders.order_id)",
+      "requires_group_by": true,
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "PRODUCT_NAME",
+      "description": "Name of the product on an order line.",
+      "query_select": "products.name",
+      "query_group_by": "products.name",
+      "schema_name": "public",
+      "table_name": "products",
+      "join_statement": "LEFT JOIN public.products\n\tON products.product_id = order_items.product_id",
+      "join_num_order": 3,
+      "depends_on_join_num": [2]
+    },
+    {
+      "select_as": "PRODUCT_CATEGORY",
+      "description": "Product category.",
+      "query_select": "products.category",
+      "query_group_by": "products.category",
+      "schema_name": "public",
+      "table_name": "products",
+      "join_statement": "LEFT JOIN public.products\n\tON products.product_id = order_items.product_id",
+      "join_num_order": 3,
+      "depends_on_join_num": [2]
+    },
+    {
+      "select_as": "UNITS_SOLD",
+      "description": "Total quantity across order lines.",
+      "query_select": "SUM(order_items.quantity)",
+      "requires_group_by": true,
+      "schema_name": "public",
+      "table_name": "order_items",
+      "join_statement": "LEFT JOIN public.order_items\n\tON order_items.order_id = orders.order_id",
+      "join_num_order": 2,
+      "depends_on_join_num": [1]
+    },
+    {
+      "select_as": "REVENUE",
+      "description": "Sum of quantity x unit price across order lines.",
+      "query_select": "SUM(order_items.quantity * order_items.unit_price)",
+      "requires_group_by": true,
+      "schema_name": "public",
+      "table_name": "order_items",
+      "join_statement": "LEFT JOIN public.order_items\n\tON order_items.order_id = orders.order_id",
+      "join_num_order": 2,
+      "depends_on_join_num": [1]
+    },
+    {
+      "select_as": "WHERE_ORDER_STATUS = ?",
+      "description": "Only orders with this status: pending, paid, shipped or cancelled.",
+      "where_only": true,
+      "where_clause": "orders.status = ?",
+      "value_type": "text",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "WHERE_ORDER_DATE >= ?",
+      "description": "Orders placed on or after this date, e.g. 2026-01-01.",
+      "where_only": true,
+      "where_clause": "orders.ordered_at >= ?",
+      "value_type": "date",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "WHERE_ORDER_DATE < ?",
+      "description": "Orders placed before this date, e.g. 2027-01-01.",
+      "where_only": true,
+      "where_clause": "orders.ordered_at < ?",
+      "value_type": "date",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "WHERE_ORDER_DATE BETWEEN ?1 AND ?2",
+      "description": "Orders placed from the first date through the second, e.g. 2026-01-01 and 2026-03-31.",
+      "where_only": true,
+      "where_clause": "CAST(orders.ordered_at AS DATE) BETWEEN ?1 AND ?2",
+      "value_type": "date",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    },
+    {
+      "select_as": "WHERE_PRODUCT_CATEGORY IN ( ? )",
+      "description": "Only these product categories, separated by commas, e.g. books, games.",
+      "where_only": true,
+      "where_clause": "products.category IN ( ? )",
+      "value_type": "text_list",
+      "schema_name": "public",
+      "table_name": "products",
+      "join_statement": "LEFT JOIN public.products\n\tON products.product_id = order_items.product_id",
+      "join_num_order": 3,
+      "depends_on_join_num": [2]
+    },
+    {
+      "select_as": "WHERE_PAID_OR_SHIPPED",
+      "description": "Only orders that have been paid or shipped.",
+      "where_only": true,
+      "where_clause": "(orders.status = 'paid' OR orders.status = 'shipped')",
+      "schema_name": "public",
+      "table_name": "orders",
+      "join_statement": "LEFT JOIN public.orders\n\tON orders.customer_id = customers.customer_id",
+      "join_num_order": 1,
+      "depends_on_join_num": [0]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/tconwell/querycoder/main/schema/query.schema.json",
+  "title": "Query Coder saved query",
+  "description": "A repeatable query: which fields to select and which filters to apply against a config. Rebuild SQL with `querycoder build <file>` or open it in the UI.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "config": { "type": "string", "description": "Path to the config, relative to this file." },
+    "select": {
+      "type": "array",
+      "description": "Fields to select, in order. Empty or missing selects every non-filter field.",
+      "items": {
+        "oneOf": [
+          { "type": "string", "description": "select_as of a field." },
+          {
+            "type": "object",
+            "required": ["field"],
+            "properties": {
+              "field": { "type": "string" },
+              "as": { "type": "string", "description": "Column alias. Defaults to the field's select_as." },
+              "orderBy": { "oneOf": [{ "type": "boolean" }, { "enum": ["asc", "desc"] }] }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "where": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string", "description": "select_as of a filter, used as written." },
+          {
+            "type": "object",
+            "required": ["filter"],
+            "properties": {
+              "filter": { "type": "string" },
+              "value": { "type": ["string", "number"], "description": "Replaces every '?' in the where_clause (or ?1). Without a value_type on the filter, include quotes for strings: 'paid'." },
+              "values": {
+                "type": "array",
+                "items": { "type": ["string", "number", "null"] },
+                "description": "Fills ?1, ?2, ... in order. An empty or missing entry keeps that placeholder as a bind parameter '?'."
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "orderBy": {
+      "type": "array",
+      "description": "Extra ORDER BY fields that are not in the select list.",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["field"],
+            "properties": { "field": { "type": "string" }, "dir": { "enum": ["asc", "desc"] } },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

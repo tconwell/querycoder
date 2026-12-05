@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schema/query.schema.json",
+  "name": "Base tables in a schema",
+  "description": "Fully qualified names of every base table in one schema, with column counts.",
+  "config": "../information-schema.csv",
+  "select": [
+    { "field": "TABLE_NAME_SCHEMA_QUALIFIED", "orderBy": "asc" },
+    "NUM_COLS"
+  ],
+  "where": [
+    "WHERE_TABLE_TYPE =  'BASE TABLE'",
+    { "filter": "WHERE_TABLE_SCHEMA = ?", "value": "'public'" }
+  ]
+}

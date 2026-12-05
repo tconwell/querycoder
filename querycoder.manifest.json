@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "writable": false,
+  "configs": [
+    {
+      "url": "examples/demo-shop.json",
+      "name": "Demo shop",
+      "source": "example",
+      "fields": 18,
+      "errors": 0
+    },
+    {
+      "url": "examples/information-schema.csv",
+      "name": "Information schema",
+      "source": "example",
+      "fields": 100,
+      "errors": 0
+    }
+  ],
+  "queries": [
+    {
+      "url": "examples/queries/list-base-tables.json",
+      "name": "Base tables in a schema",
+      "description": "Fully qualified names of every base table in one schema, with column counts.",
+      "config": "examples/information-schema.csv"
+    },
+    {
+      "url": "examples/queries/revenue-by-category.json",
+      "name": "Revenue by category",
+      "description": "Units and revenue per product category for paid or shipped orders since the start of 2026.",
+      "config": "examples/demo-shop.json"
+    }
+  ]
+}

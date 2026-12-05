@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Build repeatable SQL queries from a config of fields, filters and joins." />
+    <title>Query Coder</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h7' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="src/ui/styles.css" />
+    <script type="module" src="src/ui/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Query Coder home">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" /><path d="M9 11h14M9 16h10M9 21h7" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round" /></svg>
+        Query Coder
+      </a>
+      <label class="picker">
+        <span>Config</span>
+        <select id="config-select"></select>
+      </label>
+      <label class="picker">
+        <span>Saved query</span>
+        <select id="query-select"></select>
+      </label>
+      <div class="spacer"></div>
+      <button type="button" id="glossary-btn">Glossary</button>
+      <details class="menu" id="file-menu">
+        <summary>Config file</summary>
+        <div class="menu-items" role="menu">
+          <button type="button" role="menuitem" id="upload-btn">Open a config file…</button>
+          <button type="button" role="menuitem" id="download-csv-btn">Download as CSV</button>
+          <button type="button" role="menuitem" id="download-json-btn">Download as JSON</button>
+          <button type="button" role="menuitem" id="template-btn">Download blank template</button>
+          <button type="button" role="menuitem" id="remove-upload-btn" hidden>Remove this uploaded config</button>
+        </div>
+      </details>
+      <input type="file" id="upload-input" accept=".csv,.json,text/csv,application/json" hidden />
+    </header>
+
+    <div id="issues" class="issues" hidden></div>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Available fields and filters">
+        <input type="search" id="search" placeholder="Search fields and filters" autocomplete="off" />
+        <section>
+          <h2>Fields <span class="count" id="field-count"></span></h2>
+          <ul id="field-list" class="palette"></ul>
+        </section>
+        <section>
+          <h2>Filters <span class="count" id="filter-count"></span></h2>
+          <ul id="filter-list" class="palette"></ul>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <div class="panel designer">
+          <div class="panel-head">
+            <h2>Query designer</h2>
+            <button type="button" id="clear-btn" class="quiet">Clear</button>
+          </div>
+          <h3>SELECT</h3>
+          <ol id="select-rows" class="rows" data-list="select"></ol>
+          <div class="dropzone" id="select-drop" data-list="select">Click a field or drag it here. With nothing selected, every field is included.</div>
+          <h3>WHERE</h3>
+          <ol id="where-rows" class="rows" data-list="where"></ol>
+          <div class="dropzone" id="where-drop" data-list="where">Click a filter or drag it here.</div>
+        </div>
+
+        <div class="panel output">
+          <div class="panel-head">
+            <div class="tabs" role="tablist">
+              <button type="button" role="tab" data-tab="sql" aria-selected="true">SQL</button>
+              <button type="button" role="tab" data-tab="spec" aria-selected="false">Query spec</button>
+              <button type="button" role="tab" data-tab="cli" aria-selected="false">CLI</button>
+            </div>
+            <div class="output-actions">
+              <button type="button" id="link-btn" class="quiet">Copy link</button>
+              <button type="button" id="save-btn" class="quiet" hidden>Save query…</button>
+              <button type="button" id="copy-btn" class="primary">Copy</button>
+            </div>
+          </div>
+          <pre id="output" tabindex="0"></pre>
+          <p id="output-error" class="error" hidden></p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="glossary" aria-labelledby="glossary-title">
+      <div class="dialog-head">
+        <h2 id="glossary-title">Glossary</h2>
+        <input type="search" id="glossary-search" placeholder="Filter" autocomplete="off" />
+        <button type="button" class="quiet" data-close>Close</button>
+      </div>
+      <div class="dialog-body">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Kind</th><th>Table</th><th>Description</th></tr>
+          </thead>
+          <tbody id="glossary-body"></tbody>
+        </table>
+      </div>
+    </dialog>
+
+    <dialog id="save-dialog" aria-labelledby="save-title">
+      <form method="dialog" id="save-form">
+        <div class="dialog-head"><h2 id="save-title">Save query</h2></div>
+        <div class="dialog-body stack">
+          <label>Name <input name="name" required maxlength="120" autocomplete="off" /></label>
+          <label>Description <textarea name="description" rows="3"></textarea></label>
+          <p class="hint">Saved to <code>configs/queries/</code>. Rebuild it any time with <code>querycoder build</code>.</p>
+          <p class="error" id="save-error" hidden></p>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="quiet" data-close>Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="issues">Query Coder needs JavaScript.</p></noscript>
+  </body>
+</html>

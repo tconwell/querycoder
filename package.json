@@ -1,0 +1,36 @@
+{
+  "name": "querycoder",
+  "version": "2.0.0",
+  "description": "Build repeatable SQL queries from a config of fields, filters and joins. Agents generate the config; people use the UI.",
+  "keywords": ["sql", "query-builder", "information-schema", "claude-code", "codex", "agents"],
+  "homepage": "https://tconwell.github.io/querycoder/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tconwell/querycoder.git"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "querycoder": "bin/querycoder.js"
+  },
+  "exports": {
+    ".": "./src/core/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "schema",
+    "index.html",
+    "querycoder.manifest.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/querycoder.js serve --open",
+    "serve": "node bin/querycoder.js serve",
+    "validate": "node bin/querycoder.js validate",
+    "test": "node --test"
+  }
+}

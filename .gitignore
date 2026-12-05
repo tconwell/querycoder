@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+
+# Configs and saved queries generated for your own databases (they describe your schema)
+/configs/
+
+# Local Claude Code settings
+.claude/settings.local.json

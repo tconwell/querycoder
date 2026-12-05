@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schema/query.schema.json",
+  "name": "Revenue by category",
+  "description": "Units and revenue per product category for paid or shipped orders since the start of 2026.",
+  "config": "../demo-shop.json",
+  "select": [
+    { "field": "PRODUCT_CATEGORY", "as": "category", "orderBy": "asc" },
+    { "field": "UNITS_SOLD", "as": "units" },
+    { "field": "REVENUE", "as": "revenue" }
+  ],
+  "where": [
+    "WHERE_PAID_OR_SHIPPED",
+    { "filter": "WHERE_ORDER_DATE >= ?", "value": "DATE '2026-01-01'" }
+  ]
+}
